@@ -13,7 +13,7 @@ import random
 # ---------------- Settings (try changing these later!) ----------------
 TARGET = "HELLO WORLD"
 CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ "   # every character a string is allowed to have
-POP_SIZE = 100                          # how many strings live in each generation
+POP_SIZE = 100                         # how many strings live in each generation
 MUTATION_RATE = 0.01                    # chance that each character gets randomly changed
 MAX_GENERATIONS = 1000                  # give up after this many generations
 
@@ -30,6 +30,11 @@ def random_string():
     len(TARGET) times. Each time, add random.choice(CHARS) to it.
     """
     # TODO: your code here
+    werd=""
+    for i in range(11):
+        aa=random.choice("ABCDEFGHIJKLMNOPQRSTUVWXYZ ")
+        werd=werd+aa
+    return werd
     pass
 
 
@@ -46,6 +51,11 @@ def fitness(s):
     and compare s[i] with TARGET[i]. Keep a counter.
     """
     # TODO: your code here
+    k = 0 
+    for i in range(11):
+        if s[i]==TARGET[i]:
+             k = k + 1
+    return k 
     pass
 
 
@@ -64,6 +74,16 @@ def pick_parent(population):
     (Or, if you're curious: max(the_three, key=fitness).)
     """
     # TODO: your code here
+    the_three= random.sample(population,3)
+    best= -1
+    bestpar = ""
+    for i in range(3):
+        k = fitness(the_three[i])
+        if k> best:
+            best = k 
+            bestpar = the_three[i]
+    return bestpar
+
     pass
 
 
@@ -78,6 +98,8 @@ def crossover(a, b):
     Hint: use slicing.  half = len(a) // 2   then   a[:half] and b[half:]
     """
     # TODO: your code here
+    cross = a[:5]+ b[5:]
+    return cross
     pass
 
 
@@ -97,6 +119,14 @@ def mutate(s, rate=MUTATION_RATE):
         else:                       add c
     """
     # TODO: your code here
+    b = ""
+    for i in range(11):
+        if random.random() < rate:
+            b = b + random.choice(CHARS)
+        else: 
+            b = b + s[i]
+    return b 
+
     pass
 
 
@@ -125,6 +155,38 @@ def main():
         Done!
     """
     # TODO: your code here
+    #got stuck for a while in my loops was doing very differently so taking some inspo from soln not seeing it fully tho
+    #1
+    population = []
+    for i in range(POP_SIZE):
+        population.append(random_string())
+    #2a
+    for j in range(MAX_GENERATIONS):
+        best = -1 
+        bestpar = ""
+        for i in range(POP_SIZE):
+            c = fitness(population[i])
+            if c > best :
+                best = c
+                bestpar = population[i]
+        print("gen",j,": ",bestpar," ",best,"/11)")
+
+        if best == 11 :
+            print("done")
+            return
+
+    #2d
+        nxtgn = [bestpar]
+        while len(nxtgn) < POP_SIZE:
+            prnta = pick_parent(population)
+            prntb = pick_parent(population)
+            child = crossover(prnta,prntb)
+            child = mutate(child)
+            nxtgn.append(child)
+
+        population = nxtgn 
+
+    print("did not converge")
     pass
 
 
@@ -164,4 +226,4 @@ if __name__ == "__main__":
 
     print("\nAll tests passed! Now uncomment main() below and run again.")
 
-    # main()
+    main()
